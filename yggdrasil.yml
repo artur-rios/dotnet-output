@@ -10,9 +10,16 @@ checks:
   test:                                  # format, build, test categories (ci/test.sh); the tests run in coverage
     image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
     run: ci/test.sh
-  coverage:                              # every test, once, with coverage, and the HTML report (ci/coverage.sh)
+  coverage:                              # ci/test.sh's format, build and categories, then every test, once, with
+                                         # coverage, and the HTML report (ci/coverage.sh): it does all `test` does
     image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
     run: ci/coverage.sh
+    # What the build, the format check and the tests read: the projects and tests, the solution, MSBuild and NuGet
+    # config, the SDK pin, the analyzers' .editorconfig, line endings (.gitattributes) and the scripts. A deploy of
+    # the docs site runs it anyway (deploy.inputs).
+    paths: ["src/**", "tests/**", "ci/coverage.sh", "ci/test.sh", "**/*.sln", "**/*.slnx", "**/*.props",
+            "**/*.targets", "**/*.rsp", "**/*.runsettings", "**/global.json", "**/[Nn]u[Gg]et.[Cc]onfig",
+            "**/.editorconfig", "**/.globalconfig", "**/.gitattributes"]
     # docker: true                       # Functional tests that use Testcontainers need the CI engine's socket
     credentials:
       # ReportGenerator's PRO license. Not bound on renovate/* builds, nor when missing: the free report is made.
