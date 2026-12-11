@@ -42,10 +42,9 @@ CI runs the suite once, in the `coverage` check (`ci/coverage.sh`): every test o
 and the HTML report that the docs site serves at `/coverage-report/`. Every test must pass, and none may skip, before a
 pull request can be merged. You can run it on your machine as well.
 
-The `test` check (`ci/test.sh`) runs no test: it fails when `dotnet format --verify-no-changes` finds a file to
+Before the tests, `coverage` runs `ci/test.sh`, which fails when `dotnet format --verify-no-changes` finds a file to
 reformat (run `dotnet format src/ArturRios.Output.sln` before pushing), when the solution does not build, and when a
-test has no `Category` trait, since none of the runs above would include it. Running the suite there too would only
-run it twice: each check runs in a container of its own, at the same time as the other, and cannot read its result.
+test has no `Category` trait, since none of the runs above would include it.
 
 ## Branching and pull requests
 
@@ -55,7 +54,7 @@ Branch off `develop` — `feature/<name>` for features, `fix/<name>` for fixes (
 name) — and open a pull request back into `develop`. Renovate's `renovate/*` dependency-update branches are accepted into
 `develop` too, and `main` only receives `release/<version>` pull requests.
 
-Pull requests into `develop` and `main` must pass the `test` and `coverage` checks and the branch policy check, which Jenkins runs
+Pull requests into `develop` and `main` must pass the `coverage` check and the branch policy check, which Jenkins runs
 (`yggdrasil.yml` and `ci/` describe them).
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) with a lowercase subject, e.g.

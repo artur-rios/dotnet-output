@@ -1,5 +1,5 @@
-# The pipeline file of dotnet-output and of its docs site. One file, two catalog entries: the library (dotnet-output: checks
-# test and coverage, publish.nuget) and its docs site (dotnet-output-docs: deploy.inputs coverage). Each job runs only
+# The pipeline file of dotnet-output and of its docs site. One file, two catalog entries: the library (dotnet-output: check
+# coverage, publish.nuget) and its docs site (dotnet-output-docs: deploy.inputs coverage). Each job runs only
 # its own entry's checks. Reference: yggdrasil's docs/catalog.md, "Repository pipeline file". Check it where the
 # catalog is, in the yggdrasil checkout:
 #   python3 scripts/pipeline_config.py describe dotnet-output <this repository's checkout>
@@ -7,11 +7,8 @@
 # The scripts under ci/ run from the repository's root, so you can run them on your machine too.
 
 checks:
-  test:                                  # format, build, test categories (ci/test.sh); the tests run in coverage
-    image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
-    run: ci/test.sh
-  coverage:                              # ci/test.sh's format, build and categories, then every test, once, with
-                                         # coverage, and the HTML report (ci/coverage.sh): it does all `test` does
+  coverage:                              # format, build and test categories (ci/test.sh), then every test, once,
+                                         # with coverage, and the HTML report (ci/coverage.sh)
     image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
     run: ci/coverage.sh
     # What the build, the format check and the tests read: the projects and tests, the solution, MSBuild and NuGet
