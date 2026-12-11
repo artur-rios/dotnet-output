@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# The `test` check: format, build, test categories. It ports the library's run-tests.yml (the Unit tests and
-# Functional tests jobs), but runs no test itself: the `coverage` check (ci/coverage.sh) runs every test, of every
-# category, once, with coverage collected, and fails when one fails or skips. yggdrasil runs each check in a container
-# of its own, at the same time as the others, and one check cannot read another's result, so running the suite here as
-# well only ran it twice. yggdrasil.yml runs it in the pinned .NET SDK image from the repository's root; it runs the
-# same on your machine with the SDK installed.
+# Format, build, test categories: the first part of the `coverage` check, which runs this script before the tests
+# (ci/coverage.sh). It ports the library's run-tests.yml (the Unit tests and Functional tests jobs), but runs no test
+# itself: ci/coverage.sh runs every test, of every category, once, with coverage collected, and fails when one fails or
+# skips. It runs the same on your machine with the SDK installed.
 #
 # A test with no Category trait (Unit or Functional) fails the check: the categories are how the suite is run and
 # reported apart (CONTRIBUTING.md), so a test without one would run in none of those runs. Add other categories to
