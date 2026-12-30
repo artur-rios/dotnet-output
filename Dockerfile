@@ -49,7 +49,7 @@ RUN set -eu; \
     if [ -n "$PUBLIC_HOST" ]; then base="https://$PUBLIC_HOST$PUBLIC_PATH/"; else base="$PUBLIC_PATH/"; fi; \
     hugo --environment production --minify --gc --baseURL "$base" --destination /out
 
-FROM joseluisq/static-web-server:2.44.1@sha256:94618e3d17802265a21926217e6f9e7832b311b6fbf5933684001739fafed06a
+FROM joseluisq/static-web-server:2.44.4@sha256:9816c7236b4ff2b591f0866870943efd56887803bf6fd4e7d7195790933b58d9
 
 # Declared again: an argument lives in the stage that declares it.
 ARG PUBLIC_PATH=
