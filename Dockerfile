@@ -1,4 +1,4 @@
-# The docs site of a .NET library: its Hugo site (docs/), built in a pinned Hugo image with the library's coverage
+# The docs site of a .NET library: its Hugo site (docs/), built with a pinned Hugo release and the library's coverage
 # report, and served by static-web-server. It is the image of the library's docs application (`<library>-docs` in
 # the catalog, whose `repository` is the library and whose stack file is made from templates/stacks).
 #
@@ -21,12 +21,37 @@
 #                    only allows names that start with HUGO_).
 #
 # The theme (Docsy: @docsy/theme in docs/package.json, themesDir = node_modules) is installed with `npm ci` from
-# docs/package-lock.json. The image has Hugo extended, Node and npm, no Go and no git.
+# docs/package-lock.json.
+#
+# Hugo is the release from github.com/gohugoio/hugo (the extended build), fetched by version and checked against the
+# release's checksum, on the pinned Node image (Debian). The hugomods/hugo images this file used stopped at Hugo
+# 0.165.0 (their last tag is from 2026-08), and Docsy 0.19 needs Hugo 0.173.1 or newer. Hugo's own image
+# (ghcr.io/gohugoio/hugo) is Alpine: its bundled Dart Sass is too old for Docsy's SCSS, and the sass-embedded package
+# does not run there. Renovate follows the version (the comment above it), not the checksums: when it moves Hugo,
+# copy the sha256 of the release's two linux archives (hugo_<version>_checksums.txt) into this file by hand.
 #
 # Docsy 0.17 and newer compile their SCSS with Dart Sass, which Hugo runs as `sass` from the PATH, and the image has
 # none. It is the sass-embedded package of docs/package.json, pinned and hashed by the lock file like the theme, so the
 # install puts it in node_modules/.bin, and the build puts that directory on the PATH.
-FROM hugomods/hugo:debian-node-lts-0.165.0@sha256:eef6a12572c8cf3fea72fb034606f3e6a0821368682139378608eabc94e67c87 AS build
+FROM node:26.15.1-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be AS build
+
+# renovate: datasource=github-releases depName=gohugoio/hugo
+ARG HUGO_VERSION=v0.173.2
+ARG HUGO_SHA256_AMD64=39c0e752107a8c38249cc44d5202c702b449a691619f977c4d011bec052c8d02
+ARG HUGO_SHA256_ARM64=403364b52817f753c4e14915b3f847e6ec4ece5c8628b21b8801c0cf1f7c7048
+ARG TARGETARCH
+RUN set -eu; \
+    case "$TARGETARCH" in \
+        amd64) sha256=$HUGO_SHA256_AMD64 ;; \
+        arm64) sha256=$HUGO_SHA256_ARM64 ;; \
+        *) echo "no pinned Hugo build for $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    curl --fail --silent --show-error --location --retry 3 -o /tmp/hugo.tar.gz \
+        "https://github.com/gohugoio/hugo/releases/download/${HUGO_VERSION}/hugo_extended_${HUGO_VERSION#v}_linux-${TARGETARCH}.tar.gz"; \
+    echo "$sha256  /tmp/hugo.tar.gz" | sha256sum --check --strict -; \
+    tar -xzf /tmp/hugo.tar.gz -C /usr/local/bin hugo; \
+    rm /tmp/hugo.tar.gz; \
+    hugo version
 
 WORKDIR /src
 COPY . .
